@@ -6,8 +6,8 @@
 
 | Submission resource | Link |
 | :--- | :--- |
-| Playable game | `PASTE_LIVE_DEMO_URL_HERE` |
-| Presentation / demo video | `PASTE_DEMO_VIDEO_URL_HERE` |
+| Playable game | <https://decodify-nine.vercel.app> |
+| Source repository | <https://github.com/tosamia/Decodify> |
 
 **Status:** Playable hackathon submission · 2 worlds · 3 levels · Custom Echo Shift mechanic · Custom Flame Orb enemy
 
@@ -40,7 +40,7 @@ The experience is structured as a short adventure with a clear difficulty curve:
 - **Custom Flame Orb enemy** — a floating Lava Realm threat with smooth patrol movement.
 - **Responsive platforming controls** — acceleration and deceleration, variable jump height, coyote time, and a jump buffer.
 - **Classic platformer interactions** — coins, stompable enemies, springs, spikes, one-way platforms, and moving platforms.
-- **Hidden platform routes** — level geometry that becomes visible and solid only while Echo Shift is active.
+- **Hidden platform routes** — faint ghost outlines that become fully visible and solid while Echo Shift is active.
 - **NPC dialogue** — friendly characters and a Lava Realm guardian provide context and hints.
 - **Progression and persistence** — three lives, coin and score tracking, level unlocking, best-level records, and local save progress.
 - **Readable HUD** — live coin count, score, lives, level name, Echo Shift status, and contextual hints.
@@ -117,7 +117,7 @@ The Lava Realm uses a dedicated visual identity with a dark sky, ember-coloured 
 
 ### Hidden Platforms
 
-Hidden platforms are a level-authoring feature as well as a gameplay mechanic. They remain invisible and non-solid during normal play, then become visible and collidable for the duration of Echo Shift. This creates routes that exist only when the player actively uses the ability.
+Hidden platforms are a level-authoring feature as well as a gameplay mechanic. During normal play they show only a faint ghost outline and stay non-solid; while Echo Shift is active they become fully visible and collidable. This creates routes that exist only when the player actively uses the ability.
 
 ### Supporting Mechanics
 
@@ -182,8 +182,8 @@ The game itself has one runtime dependency: **Phaser 3**. Everything else is dev
 ### Run locally
 
 ```bash
-git clone <repository-url>
-cd <project-folder>
+git clone https://github.com/tosamia/Decodify.git
+cd Decodify
 npm install
 npm run dev
 ```
@@ -216,7 +216,7 @@ The game is fully client-side and does not require environment variables or a ba
 ├── playwright.config.ts       End-to-end test configuration
 ├── public/
 │   ├── assets/                Optional demo character PNGs
-│   └── audio/                 Audio placeholder directory
+│   └── audio/                 Optional audio directory (game is silent by default)
 ├── scripts/
 │   ├── validate-levels.ts     Level JSON validator
 │   └── verify-submission.ts   Pre-submission check used by npm run check
@@ -326,7 +326,7 @@ The production build is a static site and can be hosted on any static platform.
 
 No server-side runtime, database, or environment variables are required for the submitted game. Do not commit `.env.local` files or real provider keys.
 
-After deployment, replace the `PASTE_LIVE_DEMO_URL_HERE` placeholder at the top of this README with the public game URL.
+After deployment, update the **Playable game** link at the top of this README if the public URL changes.
 
 ---
 

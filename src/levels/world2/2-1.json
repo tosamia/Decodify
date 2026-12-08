@@ -125,6 +125,14 @@
       "speed": 85
     },
     {
+      "type": "platform.moving",
+      "x": 42,
+      "y": 13,
+      "dx": 5,
+      "dy": 0,
+      "speed": 85
+    },
+    {
       "type": "goal",
       "x": 68,
       "y": 14

@@ -1,6 +1,6 @@
 # Level format
 
-A level is one JSON file in `src/levels/world1/`. It has two halves:
+A level is one JSON file under `src/levels/`. It has two halves:
 
 1. a rectangular ASCII **map**, one character per tile;
 2. a list of **objects** (coins, enemies, NPCs, the goal, …) placed by tile
@@ -65,7 +65,7 @@ Objects are placed in tile units and may sit on empty tiles.
 | `id`          | string                         | yes      | Unique. Shown on level-select cards and saved as the key.  |
 | `world`       | number                         | yes      | Groups levels in level select.                             |
 | `name`        | string                         | yes      | Display name.                                              |
-| `theme`       | `"meadow" \| "cave" \| "dusk"` | no       | Defaults to `"meadow"`. Unknown themes fall back silently. |
+| `theme`       | `"meadow" \| "cave" \| "dusk" \| "lava" \| "ice"` | no       | Defaults to `"meadow"`. Unknown themes fall back silently. |
 | `tileSize`    | number                         | no       | Defaults to `32`. Change only if you know why.             |
 | `playerStart` | `{ x, y }`                     | yes      | Tile coordinates. Must not be inside a solid tile.         |
 | `legend`      | `{ "<char>": "<kind>" }`       | yes      | Maps map characters to tile kinds.                         |
@@ -94,6 +94,7 @@ Validation rules are enforced by `npm run validate`; see
 | `oneway` | `=`          | Solid only from above. Jump up through it. | Thin platform     |
 | `spike`  | `^`          | No collision; kills on overlap.            | Spikes            |
 | `spring` | `S`          | No collision; launches the player upward.  | Bounce pad        |
+| `hidden` | `H`          | Solid only while Echo Shift is active.     | Ghost platform    |
 
 The character is yours to choose. `legend` is what gives it meaning, so you can
 use `X` for solid and `~` for spikes if that reads better to you.
@@ -136,6 +137,7 @@ passed through untouched — that is how each type gets its own options.
 | `coin`            | —                   | Collectible worth 10 points. Bobs.                   |
 | `goal`            | —                   | Level exit. **Every level needs exactly one.**       |
 | `enemy.walker`    | —                   | Patrols, turns at walls and ledges. Stomp to defeat. |
+| `enemy.flame-orb` | —                   | Floating Lava Realm enemy. Stomp to defeat.          |
 | `npc.keeper`      | `name`, `lines[]`   | Friendly NPC. Bumps into them to read dialogue.      |
 | `platform.moving` | `dx`, `dy`, `speed` | Glides back and forth. `dx`/`dy` are in tiles.       |
 
