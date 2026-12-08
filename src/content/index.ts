@@ -4,7 +4,7 @@ import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
-
+import { FlameOrb } from '@/entities/enemies/FlameOrb';
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
  * │  YOUR GAME LIVES HERE                                            │
@@ -24,7 +24,7 @@ import { Walker } from '@/entities/enemies/Walker';
 registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
 
 registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
-
+registerEntity('enemy.flame-orb', (scene, spec) => new FlameOrb(scene, spec.x, spec.y));
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 
 registerEntity('platform.moving', (scene, spec) => {

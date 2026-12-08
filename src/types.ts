@@ -6,7 +6,7 @@
  */
 
 /** The kinds of tile the level loader understands. */
-export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring';
+export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring' | 'hidden';
 
 /** A point in **tile** units (fractional values are allowed). */
 export interface TilePoint {
@@ -49,7 +49,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'lava' | 'ice';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -59,6 +59,9 @@ export interface Theme {
   cloud: number;
   accent: number;
 }
+
+/** Echo Shift ability state shown in the HUD. */
+export type EchoState = 'ready' | 'active' | 'cooldown';
 
 /** Payloads for the global event bus. Add your own events here. */
 export interface GameEvents {
@@ -77,6 +80,7 @@ export interface GameEvents {
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
   'tuning:changed': { key: string; value: number };
+  'echo:changed': { state: EchoState; secondsLeft: number };
 }
 
 /** Result handed to the ResultScene. */

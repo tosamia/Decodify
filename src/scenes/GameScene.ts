@@ -18,7 +18,7 @@ import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
 import { save } from '@/systems/SaveManager';
 import { TuningPanel } from '@/ui/TuningPanel';
-import type { LevelDef, RunResult } from '@/types';
+import type { EchoState, LevelDef, RunResult } from '@/types';
 
 export interface WorldGroups {
   coins: Phaser.Physics.Arcade.Group;
@@ -51,6 +51,12 @@ export class GameScene extends Phaser.Scene {
   private tuning?: TuningPanel;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
+  // Echo Shift: reveals hidden platforms for a short window with a cooldown.
+  private echoState: EchoState = 'ready';
+  private echoSecondsLeft = 0;
+  private echoTimer?: Phaser.Time.TimerEvent;
+  private echoPulse?: Phaser.Time.TimerEvent;
+  private echoOverlay?: Phaser.GameObjects.Rectangle;
 
   constructor() {
     super(SCENES.GAME);
@@ -68,6 +74,11 @@ export class GameScene extends Phaser.Scene {
     this.finished = false;
     this.dying = false;
     this.platformPrev.clear();
+    this.echoState = 'ready';
+    this.echoSecondsLeft = 0;
+    this.echoTimer = undefined;
+    this.echoPulse = undefined;
+    this.echoOverlay = undefined;
     gameState.startLevel(def.id);
     input.clearTransient();
 
@@ -106,6 +117,7 @@ export class GameScene extends Phaser.Scene {
       coins: gameState.coins,
       score: gameState.score,
     });
+    this.emitEchoState();
 
     this.bindKeys();
 
@@ -113,6 +125,8 @@ export class GameScene extends Phaser.Scene {
       this.scene.stop(SCENES.HUD);
       this.tuning?.destroy();
       this.tuning = undefined;
+      this.echoTimer?.remove(false);
+      this.echoPulse?.remove(false);
     });
   }
 
@@ -123,6 +137,8 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     if (this.finished || this.dying) return;
+
+    if (input.consumeEcho()) this.tryActivateEcho();
 
     this.player.update(time, delta);
     this.carryRiders();
@@ -143,10 +159,12 @@ export class GameScene extends Phaser.Scene {
   private setupCollisions(): void {
     this.physics.add.collider(this.player, this.level.solids);
     this.physics.add.collider(this.player, this.level.oneways);
+    this.physics.add.collider(this.player, this.level.echoPlatforms);
     this.physics.add.collider(this.player, this.groups.platforms);
 
     this.physics.add.collider(this.groups.enemies, this.level.solids);
     this.physics.add.collider(this.groups.enemies, this.level.oneways);
+    this.physics.add.collider(this.groups.enemies, this.level.echoPlatforms);
     this.physics.add.collider(this.groups.enemies, this.groups.platforms);
     this.physics.add.collider(this.groups.enemies, this.groups.enemies);
 
@@ -334,6 +352,112 @@ export class GameScene extends Phaser.Scene {
     for (const platform of this.platformPrev.keys()) {
       if (!seen.has(platform)) this.platformPrev.delete(platform);
     }
+  }
+
+  /* ---------------------------------------------------------- echo shift */
+
+  private tryActivateEcho(): void {
+    if (this.echoState !== 'ready') return;
+    if (!this.level.hasEchoPlatforms()) {
+      bus.emit('toast', { text: 'Echo Shift hums, but nothing reacts here.' });
+      return;
+    }
+
+    this.echoState = 'active';
+    this.echoSecondsLeft = 5;
+    this.level.setEchoActive(true);
+    this.emitEchoState();
+    this.showEchoActivationFx();
+    bus.emit('toast', { text: 'Echo Shift active! Hidden platforms revealed for 5s.' });
+
+    this.echoTimer?.remove(false);
+    this.echoPulse?.remove(false);
+
+    // Count down once per second so HUD stays simple and readable.
+    this.echoPulse = this.time.addEvent({
+      delay: 1000,
+      repeat: 4,
+      callback: () => {
+        this.echoSecondsLeft = Math.max(0, this.echoSecondsLeft - 1);
+        if (this.echoSecondsLeft > 0) this.emitEchoState();
+      },
+    });
+
+    this.echoTimer = this.time.delayedCall(5000, () => {
+      this.endEchoShift();
+    });
+  }
+
+  private endEchoShift(): void {
+    if (this.echoState !== 'active') return;
+    this.level.setEchoActive(false);
+    this.echoState = 'cooldown';
+    this.echoSecondsLeft = 10;
+    this.emitEchoState();
+    this.showEchoExpireFx();
+    bus.emit('toast', { text: 'Echo Shift fading. Cooldown 10s.' });
+
+    this.echoTimer?.remove(false);
+    this.echoPulse?.remove(false);
+    this.echoPulse = this.time.addEvent({
+      delay: 1000,
+      repeat: 9,
+      callback: () => {
+        this.echoSecondsLeft = Math.max(0, this.echoSecondsLeft - 1);
+        if (this.echoSecondsLeft > 0) {
+          this.emitEchoState();
+        } else {
+          this.echoState = 'ready';
+          this.emitEchoState();
+          bus.emit('toast', { text: 'Echo Shift ready. Press E.' });
+        }
+      },
+    });
+  }
+
+  private emitEchoState(): void {
+    bus.emit('echo:changed', { state: this.echoState, secondsLeft: this.echoSecondsLeft });
+  }
+
+  private showEchoActivationFx(): void {
+    this.ensureEchoOverlay();
+    this.echoOverlay?.setFillStyle(0x7ef2d0, 0.16);
+    this.echoOverlay?.setAlpha(0);
+    this.tweens.add({
+      targets: this.echoOverlay,
+      alpha: 1,
+      duration: 120,
+      yoyo: true,
+      hold: 120,
+    });
+    this.cameras.main.flash(180, 126, 242, 208);
+    this.cameras.main.shake(90, 0.0025);
+    this.burst(this.player.x, this.player.y - 12, 0x7ef2d0, 10);
+  }
+
+  private showEchoExpireFx(): void {
+    this.ensureEchoOverlay();
+    this.echoOverlay?.setFillStyle(0x8fb7ff, 0.12);
+    this.echoOverlay?.setAlpha(0);
+    this.tweens.add({
+      targets: this.echoOverlay,
+      alpha: 1,
+      duration: 100,
+      yoyo: true,
+      hold: 80,
+    });
+    this.cameras.main.flash(120, 120, 160, 255);
+  }
+
+  private ensureEchoOverlay(): void {
+    if (this.echoOverlay) return;
+    this.echoOverlay = this.add
+      .rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x7ef2d0, 0.12)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.effects)
+      .setAlpha(0)
+      .setBlendMode(Phaser.BlendModes.ADD);
   }
 
   /* ------------------------------------------------------------ effects */

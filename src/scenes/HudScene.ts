@@ -5,6 +5,7 @@ import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { TouchControls } from '@/ui/TouchControls';
+import type { EchoState } from '@/types';
 
 /**
  * Heads-up display, running as a parallel scene above the game.
@@ -16,6 +17,7 @@ export class HudScene extends Phaser.Scene {
   private coinsText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
+  private echoText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
@@ -62,6 +64,17 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(1, 0.5)
       .setDepth(DEPTH.hud);
 
+    this.echoText = this.add
+      .text(GAME.WIDTH - 24, 64, '', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
+        color: '#7ef2d0',
+        backgroundColor: '#0b1220aa',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(1, 0)
+      .setDepth(DEPTH.hud);
+
     this.add
       .text(GAME.WIDTH - 24, 27, '❚❚', {
         fontFamily: GAME.MONO,
@@ -88,11 +101,13 @@ export class HudScene extends Phaser.Scene {
       .setAlpha(0);
 
     this.refreshStats();
+    this.refreshEcho('ready', 0);
 
     this.unsubscribers.push(
       bus.on('coins:changed', () => this.refreshStats()),
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
+      bus.on('echo:changed', ({ state, secondsLeft }) => this.refreshEcho(state, secondsLeft)),
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
@@ -118,6 +133,16 @@ export class HudScene extends Phaser.Scene {
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);
+  }
+
+  private refreshEcho(state: EchoState, secondsLeft: number): void {
+    if (state === 'active') {
+      this.echoText.setText(`ECHO: ACTIVE ${secondsLeft}s`).setColor('#7ef2d0');
+    } else if (state === 'cooldown') {
+      this.echoText.setText(`ECHO: COOLDOWN ${secondsLeft}s`).setColor('#ffd166');
+    } else {
+      this.echoText.setText('ECHO: READY (E)').setColor('#b7f0c8');
+    }
   }
 
   private showToast(text: string): void {

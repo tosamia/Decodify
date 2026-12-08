@@ -14,6 +14,10 @@ interface Card {
   locked: boolean;
 }
 
+const CARD_WIDTH = 220;
+const CARD_HEIGHT = 112;
+const CARD_GAP = 28;
+
 /**
  * Level select. Shows every level in the world, greys out locked ones, and
  * starts the chosen level. Progression is read from the save file.
@@ -31,9 +35,9 @@ export class LevelSelectScene extends Phaser.Scene {
     createBackground(this, theme, GAME.WIDTH);
 
     this.add
-      .text(GAME.WIDTH / 2, 64, 'Choose a Level', {
+      .text(GAME.WIDTH / 2, 46, 'Choose a Level', {
         fontFamily: GAME.FONT,
-        fontSize: '42px',
+        fontSize: '38px',
         fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#1b2430',
@@ -42,28 +46,37 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(GAME.WIDTH / 2, 106, 'Beat a level to unlock the next one', {
+      .text(GAME.WIDTH / 2, 82, 'Beat a level to unlock the next one', {
         fontFamily: GAME.FONT,
-        fontSize: '16px',
+        fontSize: '15px',
         color: '#e6f0ff',
       })
       .setOrigin(0.5);
 
-    let worldIndex = 0;
-    for (const world of WORLDS) {
+    // Two compact world rows, sized to fit between the header and the footer.
+    const rowTop = 112;
+    const rowBottom = GAME.HEIGHT - 76;
+    const rowHeight = (rowBottom - rowTop) / Math.max(1, WORLDS.length);
+
+    WORLDS.forEach((world, worldIndex) => {
+      const rowY = rowTop + worldIndex * rowHeight;
+      const headingY = rowY + 14;
+
       this.add
-        .text(GAME.WIDTH / 2, 168 + worldIndex * 210, world.name, {
+        .text(GAME.WIDTH / 2, headingY, world.name, {
           fontFamily: GAME.MONO,
-          fontSize: '14px',
+          fontSize: '15px',
+          fontStyle: 'bold',
           color: '#ffe9a8',
         })
         .setOrigin(0.5);
 
+      this.add.rectangle(GAME.WIDTH / 2, headingY + 16, 220, 1, 0xffe9a8, 0.25);
+
       world.levels.forEach((level, localIndex) => {
-        this.createCard(world, level, localIndex, 168 + worldIndex * 210 + 108);
+        this.createCard(world, level, localIndex, rowY + rowHeight / 2 + 12);
       });
-      worldIndex += 1;
-    }
+    });
 
     this.add
       .text(
@@ -98,9 +111,9 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
     const unlocked = save.isUnlocked(level.id);
-    const width = 230;
-    const height = 168;
-    const gap = 34;
+    const width = CARD_WIDTH;
+    const height = CARD_HEIGHT;
+    const gap = CARD_GAP;
     const total = world.levels.length * width + (world.levels.length - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 
@@ -108,37 +121,37 @@ export class LevelSelectScene extends Phaser.Scene {
     frame.setStrokeStyle(2, 0xffffff, 0.2);
 
     const number = this.add
-      .text(0, -height / 2 + 8, level.id, {
+      .text(0, -height / 2 + 7, level.id, {
         fontFamily: GAME.MONO,
-        fontSize: '13px',
+        fontSize: '12px',
         color: '#9fb4cc',
       })
       .setOrigin(0.5, 0);
 
     const name = this.add
-      .text(0, -22, level.name, {
+      .text(0, -10, level.name, {
         fontFamily: GAME.FONT,
-        fontSize: '22px',
+        fontSize: '19px',
         color: unlocked ? '#ffffff' : '#7d8ea6',
         align: 'center',
-        wordWrap: { width: width - 30 },
+        wordWrap: { width: width - 24 },
       })
       .setOrigin(0.5);
 
     const best = save.bestFor(level.id);
     const stats = this.add
-      .text(0, 34, best ? `best  ${best.coins} coins  ·  ${best.score} pts` : 'not played yet', {
+      .text(0, 24, best ? `best  ${best.coins} coins  ·  ${best.score} pts` : 'not played yet', {
         fontFamily: GAME.MONO,
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#b9c9dd',
         align: 'center',
       })
       .setOrigin(0.5);
 
     const badge = this.add
-      .text(0, height / 2 - 26, unlocked ? 'PLAY' : 'LOCKED', {
+      .text(0, height / 2 - 15, unlocked ? 'PLAY' : 'LOCKED', {
         fontFamily: GAME.FONT,
-        fontSize: '14px',
+        fontSize: '13px',
         fontStyle: 'bold',
         color: unlocked ? '#7ef2d0' : '#c98a8a',
       })

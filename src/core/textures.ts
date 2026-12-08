@@ -26,6 +26,7 @@ export const TEX = {
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
+  tileHidden: 'tile-hidden',
 } as const;
 
 /** The hero sheet is 8 frames of 32×32, laid out left to right. */
@@ -123,6 +124,26 @@ function drawOneway(ctx: Ctx): void {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
   ctx.fillRect(6, 14, 3, 4);
   ctx.fillRect(23, 14, 3, 4);
+}
+
+function drawHidden(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // Ghostly platform used for Echo Shift-revealed routes.
+  ctx.fillStyle = 'rgba(126, 242, 208, 0.20)';
+  ctx.fillRect(0, 6, 32, 18);
+  ctx.strokeStyle = 'rgba(126, 242, 208, 0.95)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 7, 30, 16);
+  ctx.strokeStyle = 'rgba(219, 231, 255, 0.65)';
+  ctx.lineWidth = 1;
+  for (let x = 4; x < 30; x += 6) {
+    ctx.beginPath();
+    ctx.moveTo(x, 10);
+    ctx.lineTo(x + 3, 20);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(126, 242, 208, 0.35)';
+  ctx.fillRect(0, 6, 32, 3);
 }
 
 function drawSpike(ctx: Ctx): void {
@@ -433,6 +454,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileDirt, 32, 32, drawDirt);
   makeCanvas(scene, TEX.tileGrass, 32, 32, drawGrassTop);
   makeCanvas(scene, TEX.tileOneway, 32, 32, drawOneway);
+  makeCanvas(scene, TEX.tileHidden, 32, 32, drawHidden);
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);

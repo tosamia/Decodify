@@ -41,10 +41,19 @@ export class PauseScene extends Phaser.Scene {
     new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
 
     this.add
-      .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
+      .text(GAME.WIDTH / 2, 418, 'ESC / P  resume      R  restart      Q  quit', {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#c9d6e8',
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.overlay);
+
+    this.add
+      .text(GAME.WIDTH / 2, 442, 'In-game: E = Echo Shift (reveals hidden platforms)', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#7ef2d0',
       })
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);

@@ -30,11 +30,14 @@ export class LevelManager {
 
   readonly solids: Phaser.Physics.Arcade.StaticGroup;
   readonly oneways: Phaser.Physics.Arcade.StaticGroup;
+  /** Hidden platforms that become solid only during Echo Shift. */
+  readonly echoPlatforms: Phaser.Physics.Arcade.StaticGroup;
 
   goal?: Goal;
 
   private solidGrid = new Set<string>();
   private spawned: Phaser.GameObjects.GameObject[] = [];
+  private echoTiles: Phaser.GameObjects.Image[] = [];
 
   constructor(
     private scene: GameScene,
@@ -48,6 +51,7 @@ export class LevelManager {
 
     this.solids = scene.physics.add.staticGroup();
     this.oneways = scene.physics.add.staticGroup();
+    this.echoPlatforms = scene.physics.add.staticGroup();
   }
 
   build(): void {
@@ -56,6 +60,8 @@ export class LevelManager {
     this.spawnObjects();
 
     this.scene.physics.world.setBounds(0, 0, this.widthPx, this.heightPx);
+    // Hidden platforms start inactive until Echo Shift is used.
+    this.setEchoActive(false);
   }
 
   /** Tile coordinates -> centre of that tile, in pixels. */
@@ -98,6 +104,14 @@ export class LevelManager {
           case 'oneway':
             this.scene.add.image(px, py, TEX.tileOneway).setDepth(DEPTH.oneway);
             break;
+          case 'hidden': {
+            // Hidden platforms are real (solid) only while Echo Shift is active.
+            // We keep them faintly visible so players can discover the puzzle.
+            const tile = this.scene.add.image(px, py, TEX.tileHidden).setDepth(DEPTH.oneway);
+            tile.setAlpha(0.12);
+            this.echoTiles.push(tile);
+            break;
+          }
           case 'spike':
             this.spawned.push(new Spikes(this.scene, px, py));
             break;
@@ -117,6 +131,52 @@ export class LevelManager {
     for (let y = 0; y < this.heightTiles; y++) {
       this.buildRunsInRow(y, 'solid', false);
       this.buildRunsInRow(y, 'oneway', true);
+      this.buildHiddenRunsInRow(y);
+    }
+  }
+
+  /**
+   * Toggle Echo Shift platforms on/off.
+   * When active, bodies are enabled and tiles become clearly visible.
+   */
+  setEchoActive(active: boolean): void {
+    for (const child of this.echoPlatforms.getChildren()) {
+      const rect = child as Phaser.GameObjects.Rectangle;
+      const body = rect.body as Phaser.Physics.Arcade.StaticBody | null;
+      if (body) body.enable = active;
+    }
+    for (const tile of this.echoTiles) {
+      tile.setAlpha(active ? 1 : 0.12);
+      tile.setTint(active ? 0xb8fff0 : 0x7ef2d0);
+    }
+  }
+
+  hasEchoPlatforms(): boolean {
+    return this.echoTiles.length > 0;
+  }
+
+  private buildHiddenRunsInRow(y: number): void {
+    let runStart = -1;
+
+    const close = (endExclusive: number) => {
+      if (runStart < 0) return;
+      const count = endExclusive - runStart;
+      const width = count * this.tileSize;
+      const cx = runStart * this.tileSize + width / 2;
+      const cy = y * this.tileSize + this.tileSize / 2;
+
+      const rect = this.scene.add.rectangle(cx, cy, width, this.tileSize, 0x000000, 0);
+      this.scene.physics.add.existing(rect, true);
+      const body = rect.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = false;
+      this.echoPlatforms.add(rect);
+      runStart = -1;
+    };
+
+    for (let x = 0; x <= this.widthTiles; x++) {
+      const matches = x < this.widthTiles && this.kindAt(x, y) === 'hidden';
+      if (matches && runStart < 0) runStart = x;
+      if (!matches) close(x);
     }
   }
 
