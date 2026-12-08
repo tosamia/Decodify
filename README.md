@@ -1,126 +1,383 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify — Echoes of the Lost Realms
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+> A 2D browser platform adventure where forgotten worlds answer only to those who learn to shift the echo.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+**Decodify — Echoes of the Lost Realms** is a complete, playable platform game built with **Phaser 3**, **TypeScript**, and **Vite**. Guide the hero through the Meadow World, reveal paths that do not exist until you call them, and descend into the Lava Realm to face the Flame Orbs.
 
-## Prerequisites and quickstart
+| Submission resource | Link |
+| :--- | :--- |
+| Playable game | `PASTE_LIVE_DEMO_URL_HERE` |
+| Presentation / demo video | `PASTE_DEMO_VIDEO_URL_HERE` |
 
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+**Status:** Playable hackathon submission · 2 worlds · 3 levels · Custom Echo Shift mechanic · Custom Flame Orb enemy
+
+---
+
+## Project Overview
+
+Decodify is a side-scrolling platformer that runs directly in the browser. The game pairs familiar run-and-jump controls with **Echo Shift**, a timed ability that reveals hidden platforms and opens alternate routes. Players collect coins, stomp enemies, avoid hazards, ride moving platforms, and reach the goal before running out of lives.
+
+The experience is structured as a short adventure with a clear difficulty curve:
+
+- **First Steps** teaches the core movement and combat loop.
+- **The Toolkit** introduces Echo Shift and hidden-platform traversal.
+- **The Burning Depths** tests those skills in the Lava Realm against a new enemy type.
+
+### Objectives
+
+- Deliver a complete, polished browser game with a clear start-to-finish flow.
+- Introduce one distinctive mechanic that changes how levels are read and traversed.
+- Expand the game with a new world, enemy, level layout, and visual identity.
+- Keep the codebase maintainable through typed data-driven levels, reusable systems, and automated checks.
+- Preserve readable controls, fair progression, and strong gameplay feedback.
+
+---
+
+## Main Features
+
+- **Three handcrafted levels across two worlds** — Meadow World and the Lava Realm.
+- **Echo Shift traversal mechanic** — reveal hidden platforms for 5 seconds, then wait through a 10-second cooldown.
+- **Custom Flame Orb enemy** — a floating Lava Realm threat with smooth patrol movement.
+- **Responsive platforming controls** — acceleration and deceleration, variable jump height, coyote time, and a jump buffer.
+- **Classic platformer interactions** — coins, stompable enemies, springs, spikes, one-way platforms, and moving platforms.
+- **Hidden platform routes** — level geometry that becomes visible and solid only while Echo Shift is active.
+- **NPC dialogue** — friendly characters and a Lava Realm guardian provide context and hints.
+- **Progression and persistence** — three lives, coin and score tracking, level unlocking, best-level records, and local save progress.
+- **Readable HUD** — live coin count, score, lives, level name, Echo Shift status, and contextual hints.
+- **Clear game flow** — title screen, level select, pause menu, level results, game over, retry, and next-level navigation.
+- **Gameplay feedback** — particles, camera shake, screen flashes, animations, activation effects, and toast messages.
+- **Responsive display** — the Phaser canvas scales to fit the browser, with on-screen movement and jump buttons on touch devices.
+- **Developer tooling** — live physics tuning panel, level validation, unit tests, end-to-end smoke tests, type checking, and production builds.
+
+---
+
+## Playable Worlds and Levels
+
+Progress is linear: completing **1-1** unlocks **1-2**, and completing **1-2** unlocks **2-1**. The Level Select screen displays locked levels and personal best results for completed stages.
+
+| World | Level | Theme | Gameplay focus |
+| :--- | :--- | :--- | :--- |
+| Meadow World | **1-1 — First Steps** | Meadow | Movement, jumping, coins, Walker enemies, springs, spikes, and the goal |
+| Meadow World | **1-2 — The Toolkit** | Dusk | Echo Shift, hidden platforms, moving platforms, NPC dialogue, and expanded platforming |
+| Lava Realm | **2-1 — The Burning Depths** | Lava | Flame Orbs, broken platform gaps, moving platforms, hazards, and coin routes |
+
+### Meadow World
+
+**1-1 — First Steps** introduces the basic platforming loop. Players learn to move, jump, collect coins, avoid spikes, use a spring, navigate one-way platforms, stomp Walker enemies, and reach the exit.
+
+**1-2 — The Toolkit** is the mechanic-focused level. It introduces Echo Shift and hidden platforms, adds a moving platform over a gap, expands the coin routes, and includes the Keeper NPC alongside additional enemies and hazards.
+
+### Lava Realm
+
+**2-1 — The Burning Depths** is the final level and the game's strongest challenge. It introduces the Lava Realm visual theme, three Flame Orb enemies, broken platform gaps, moving platforms, spike hazards, and a new guardian NPC. The level combines timing, route planning, and careful jumps to close the adventure.
+
+---
+
+## Echo Shift
+
+Echo Shift is Decodify's signature gameplay mechanic. It temporarily reveals hidden platforms, allowing the player to cross routes that are otherwise invisible and intangible.
+
+### How it works
+
+| Property | Behaviour |
+| :--- | :--- |
+| Input | **E** |
+| Active duration | **5 seconds** |
+| Cooldown | **10 seconds** |
+| Effect | Hidden platforms become visible and solid |
+| HUD status | `ECHO: READY (E)`, `ECHO: ACTIVE Xs`, or `ECHO: COOLDOWN Xs` |
+| Feedback | Activation flash, particles, camera shake, expiry effect, and toast messages |
+
+- Hidden platforms are inactive before activation and after the effect ends.
+- The ability cannot be activated again until the cooldown has finished.
+- The HUD continuously shows whether Echo Shift is ready, active, or cooling down.
+- In levels without hidden platforms, activating Echo Shift does not start the timer; the game shows a message and the ability remains ready.
+- Echo Shift is introduced and used for route solving in **1-2 — The Toolkit**.
+
+Echo Shift is designed to reward planning. Players must decide when to reveal a route, move quickly enough to use it, and account for the cooldown before attempting the next hidden section.
+
+---
+
+## Custom Enemy and Mechanics
+
+### Flame Orb
+
+The **Flame Orb** is a custom Lava Realm enemy implemented for this submission.
+
+- Floats in place without gravity.
+- Patrols around its spawn point using smooth horizontal and vertical oscillation.
+- Rotates slightly while moving, giving it a living, ember-like presence.
+- Can be defeated by stomping it from above.
+- Awards **250 points** when destroyed.
+- Appears three times in **2-1 — The Burning Depths**, where it creates timing and positioning challenges around platform gaps.
+
+### Lava Realm Theme
+
+The Lava Realm uses a dedicated visual identity with a dark sky, ember-coloured background layers, molten hills, and warm accents. The theme is integrated into the level background and generated game art, making the final level visually distinct from the Meadow World.
+
+### Hidden Platforms
+
+Hidden platforms are a level-authoring feature as well as a gameplay mechanic. They remain invisible and non-solid during normal play, then become visible and collidable for the duration of Echo Shift. This creates routes that exist only when the player actively uses the ability.
+
+### Supporting Mechanics
+
+- **Moving platforms** carry the player and create timing-based traversal.
+- **Springs** launch the player to higher routes.
+- **Spikes** act as hazards and restart the level after a life is lost.
+- **One-way platforms** support vertical route design.
+- **Stomp combat** rewards precise jumps with score and a bounce.
+- **Coins and scoring** encourage exploration and replaying levels for better results.
+- **NPC dialogue** adds world-building and hints.
+- **Visual and camera feedback** reinforces collecting, stomping, taking damage, activating Echo Shift, and completing a level.
+
+---
+
+## Controls
+
+| Action | Input |
+| :--- | :--- |
+| Move | `A` / `D` or Left / Right arrows |
+| Jump | `Space`, `W`, `Z`, or Up arrow |
+| Echo Shift | `E` |
+| Pause / resume | `Esc` or `P` |
+| Restart level | `R` |
+| Unlock all levels | `U` on the Level Select screen |
+| Tuning panel | `~` (backtick) |
+| Erase saved progress | Press `R` twice on the title screen |
+| Level Select navigation | Left / Right to select, `Enter` or `Space` to play, `1`–`9` for quick play, `Esc` to go back |
+| Result screen | `Enter` to continue or start the next level, `R` to retry, `Esc` for Level Select |
+
+On touch devices, on-screen buttons appear automatically for **move left**, **move right**, and **jump**. Echo Shift remains a keyboard action.
+
+---
+
+## Technologies Used
+
+| Technology | Role |
+| :--- | :--- |
+| **Phaser 3** | 2D game engine, scenes, rendering, input, tweens, and particles |
+| **TypeScript** | Typed game logic, level data, and shared interfaces |
+| **Vite** | Development server, hot reload, and production bundling |
+| **HTML5 Canvas** | Browser rendering target through Phaser |
+| **Phaser Arcade Physics** | Player movement, collisions, enemies, platforms, and hazards |
+| **Vitest** | Unit tests for shared logic and save systems |
+| **Playwright** | End-to-end browser smoke tests |
+| **tsx** | Level validation and submission-check scripts |
+| **Prettier** | Consistent code formatting |
+| **LocalStorage** | Saved progress and personal bests |
+| **Git and GitHub** | Version control and project hosting |
+
+The game itself has one runtime dependency: **Phaser 3**. Everything else is development and testing tooling. No backend service or API key is required to run the submitted game.
+
+---
+
+## Installation and Local Setup
+
+### Prerequisites
+
+- **Node.js 22.12 or newer** — verify with `node -v`
+- **npm** — included with Node.js
+- A modern browser such as Chrome, Edge, Firefox, or Safari
+
+### Run locally
 
 ```bash
+git clone <repository-url>
+cd <project-folder>
 npm install
 npm run dev
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
+Open the URL printed by Vite, normally `http://localhost:5173`.
 
-## Keep the name
+> **Windows PowerShell note:** if `npm` is blocked by the script execution policy, use `npm.cmd` instead, or run the command from Command Prompt or Git Bash.
 
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+### Production build
 
-## Controls
-
-| Action | Keys |
-| :--- | :--- |
-| Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
-| Pause | `Esc` or `P` |
-| Restart level | `R` |
-| Unlock all levels (Level Select) | `U` |
-| Tuning panel | `~` (backtick) |
-| Erase saved progress | `R` twice on the title screen |
-
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
-
-## Hackathon rules and judging
-
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
-
-### Scoring rubric (100% Base + Up to 15% Bonus)
-
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
-
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
-
-## What is in the box
-
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
-
-## Project map
-
-```text
-src/
-  main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
-  scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
-scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+```bash
+npm run build
+npm run preview
 ```
 
-## Common tasks
+`npm run build` type-checks the project and writes the production bundle to `dist/`. `npm run preview` serves that build locally, normally at `http://localhost:4173`.
 
-| I want to... | Do this |
-| :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
+The game is fully client-side and does not require environment variables or a backend server.
 
-## Scripts and submission check
+---
 
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
+## Project Structure
+
+```text
+.
+├── index.html                 Browser entry point and game container
+├── package.json               Scripts and dependencies
+├── vite.config.ts             Vite development and build configuration
+├── vitest.config.ts           Unit-test configuration
+├── playwright.config.ts       End-to-end test configuration
+├── public/
+│   ├── assets/                Optional demo character PNGs
+│   └── audio/                 Audio placeholder directory
+├── scripts/
+│   ├── validate-levels.ts     Level JSON validator
+│   └── verify-submission.ts   Pre-submission check used by npm run check
+├── src/
+│   ├── main.ts                Phaser configuration and scene registration
+│   ├── types.ts               Shared data and event types
+│   ├── config/                Game constants, physics tuning, and themes
+│   ├── content/               Player specification and entity registration
+│   ├── core/                  Event bus, registry, textures, animations, backgrounds
+│   ├── data/legend.ts         Map-character to tile-kind rules
+│   ├── entities/
+│   │   ├── Player.ts          Character controller with coyote time and jump buffer
+│   │   ├── Enemy.ts           Shared enemy base class
+│   │   ├── Coin.ts            Collectible coin
+│   │   ├── Goal.ts            Level exit
+│   │   ├── Npc.ts             Dialogue character
+│   │   ├── MovingPlatform.ts  Moving platform behaviour
+│   │   ├── Spikes.ts          Hazard
+│   │   ├── Spring.ts          Launch pad
+│   │   └── enemies/
+│   │       ├── Walker.ts      Ground enemy
+│   │       └── FlameOrb.ts    Custom floating Lava Realm enemy
+│   ├── levels/
+│   │   ├── worlds.ts          World and level registry
+│   │   ├── world1/            First Steps, The Toolkit, and level template
+│   │   └── world2/            The Burning Depths
+│   ├── scenes/                Boot, Title, Level Select, Game, HUD, Pause, Result
+│   ├── systems/               Input, game state, save data, level building
+│   ├── ui/                    Buttons, touch controls, and tuning panel
+│   └── utils/                 Math helpers and level validation
+├── tests/
+│   ├── unit/                  Vitest unit tests
+│   └── e2e/                   Playwright smoke tests
+└── docs/                      Design, level-format, tuning, and extension notes
+```
+
+---
+
+## Testing and Validation
+
+Run the full submission check before submitting:
+
+```bash
+npm run check
+```
+
+This verifies the **Decodify** identity, scans `src/` for hardcoded API keys, and runs level validation, type checking, unit tests, and a production build.
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
+| `npm run dev` | Start the Vite development server with hot reload |
+| `npm run build` | Type-check and build the static game into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
-| `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
+| `npm test` | Run Vitest unit tests once |
+| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run test:e2e` | Build, preview, and run Playwright smoke tests |
+| `npm run validate` | Validate every level JSON file |
+| `npm run check` | Run the identity check, secret scan, validation, typecheck, unit tests, and build |
+| `npm run format` | Format the project with Prettier |
 
-## Deploying (optional)
+### Automated coverage
 
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
+- Unit tests cover movement math, the entity registry, save persistence and migration, and level validation.
+- Playwright smoke tests confirm that the game boots, starts **1-1**, accepts movement input, completes a level, unlocks **1-2**, and starts the next level without runtime errors.
+- The level validator checks rectangular maps, unknown legend characters, spawns inside solid tiles, missing goals, and malformed level data. The validation CLI also detects duplicate level IDs.
 
-## Note for organizers and judges
+For the end-to-end tests, install the browser once:
 
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Playwright configuration builds the game and serves the production preview automatically, so no separate server needs to be running.
+
+---
+
+## Deployment
+
+The production build is a static site and can be hosted on any static platform.
+
+1. Build the game:
+
+   ```bash
+   npm run build
+   ```
+
+2. Deploy the generated `dist/` directory.
+
+### Vercel
+
+- Import the repository.
+- Use the **Vite** framework preset.
+- Build command: `npm run build`
+- Output directory: `dist`
+
+### Netlify
+
+- Build command: `npm run build`
+- Publish directory: `dist`
+
+### GitHub Pages
+
+- Build the project and publish the contents of `dist/`.
+- The Vite configuration uses `base: './'`, so relative asset paths work without a separate GitHub Pages base path.
+
+No server-side runtime, database, or environment variables are required for the submitted game. Do not commit `.env.local` files or real provider keys.
+
+After deployment, replace the `PASTE_LIVE_DEMO_URL_HERE` placeholder at the top of this README with the public game URL.
+
+---
+
+## Hackathon Contributions and Development Highlights
+
+Decodify was developed for the **Decode December: Online Preliminary Hackathon** as a complete platform adventure rather than a technical demo.
+
+### Key contributions
+
+- Designed and integrated a third playable level, **2-1 — The Burning Depths**, with its own route structure, coin placement, hazards, and goal.
+- Created the **Lava Realm** world entry and visual theme, including ember-toned backgrounds and generated art.
+- Implemented the **Echo Shift** mechanic with a 5-second active window, 10-second cooldown, HUD state reporting, activation effects, and hidden-platform collision handling.
+- Added the **hidden platform** tile type and applied it to **1-2 — The Toolkit** as a new traversal layer.
+- Created the **Flame Orb** custom enemy with gravity-free patrol movement, rotation, stomp vulnerability, and scoring.
+- Expanded **1-2 — The Toolkit** with hidden-platform routes, a moving platform, additional collectibles, enemies, and clearer player guidance.
+- Added and refined gameplay feedback through particles, camera shake, screen flashes, toast messages, and level hints.
+- Connected the new content to the existing progression, save, level select, pause, result, and replay systems.
+- Preserved the data-driven level format, typed systems, level validation, and automated test workflow.
+
+### Reviewer quick path
+
+1. Start the game and enter **1-1 — First Steps** to try the core movement and combat loop.
+2. Continue to **1-2 — The Toolkit** and press **E** to reveal the hidden platforms with Echo Shift.
+3. On the Level Select screen, press **U** to unlock every level immediately.
+4. Enter **2-1 — The Burning Depths** to face the Flame Orbs in the Lava Realm.
+
+---
+
+## Future Improvements
+
+- Add more worlds and levels, including cave and ice-themed environments.
+- Add an on-screen Echo Shift button for touch-only players.
+- Introduce original music, sound effects, and ambient world audio.
+- Expand the enemy roster with new behaviours and a dedicated boss encounter.
+- Add accessibility options such as key remapping, reduced motion, high-contrast modes, and an assist mode.
+- Add more hidden-platform puzzle variations and multi-stage Echo Shift routes.
+- Expand automated coverage for Echo Shift timing, Flame Orb behaviour, and the Lava Realm progression path.
+- Add cloud saves, leaderboards, or shareable completion records.
+- Localise UI text and dialogue for a wider audience.
+- Continue tuning performance and readability on low-end mobile devices.
+
+---
+
+## Credits and Acknowledgements
+
+**Decodify — Echoes of the Lost Realms** was created for the **Decode December: Online Preliminary Hackathon**.
+
+- **Game design, level design, and implementation:** Decodify submission team
+- **Game engine:** [Phaser 3](https://phaser.io)
+- **Language and tooling:** TypeScript, Vite, Vitest, Playwright, tsx, and Prettier
+- **Visual direction:** Procedural game art and themed backgrounds generated in code, with optional demo PNG references in `public/assets/`
+- **Documentation:** Additional design and extension notes are available in the `docs/` directory
+
+Thank you to the Decode December organisers for the brief and to the open-source maintainers whose tools made this project possible.
